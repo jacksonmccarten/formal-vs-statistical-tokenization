@@ -72,7 +72,7 @@ def evaluation(code_path, lexer_name, input_path, reference_path):
             if status != 0:
                 raise RuntimeError(f"lexer failed on {input_file.name}")
 
-            # peak resident memory: kilobytes on Linux, bytes on macOS
+            # peak resident memory
             peak_memory = usage.ru_maxrss
 
             output_tokens = read_tokens(output_file)
