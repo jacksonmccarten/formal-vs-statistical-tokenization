@@ -46,7 +46,7 @@ done
 
 Used to train the model.
 ```
-python3 statistical/train.py --data corpus/training/preprocessed_data --epochs 3
+python3 statistical/train.py --epochs 60 --val-files 4
 ```
 
 Used to evaluate the model.
