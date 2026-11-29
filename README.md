@@ -26,7 +26,6 @@ for file in corpus/evaluation/data/*.c; do
     python3 preprocessor.py "$file" "corpus/evaluation/preprocessed_data/$(basename "$file" .c)_preprocessed.c"
 done
 ```
-
 ```
 for file in corpus/training/data/*.c; do
     python3 preprocessor.py "$file" "corpus/training/preprocessed_data/$(basename "$file" .c)_preprocessed.c"
@@ -36,13 +35,12 @@ done
 Used to generate clang tokenization of cleaned c-code.
 ```
 for file in corpus/evaluation/preprocessed_data/*.c; do
-    python3 clang_tokenization.py "$file" "corpus/evaluation/clang_tokenization/$(basename "$file" .c)_clang_tokenization.c"
+    python3 clang_tokenization.py "$file" "corpus/evaluation/clang_tokenization/$(basename "$file" .c)_clang_tokenization.txt"
 done
 ```
-
 ```
 for file in corpus/training/preprocessed_data/*.c; do
-    python3 clang_tokenization.py "$file" "corpus/training/clang_tokenization/$(basename "$file" .c)_clang_tokenization.c"
+    python3 clang_tokenization.py "$file" "corpus/training/clang_tokenization/$(basename "$file" .c)_clang_tokenization.txt"
 done
 ```
 
@@ -58,5 +56,8 @@ python3 statistical/evaluate.py --ckpt ckpt --data corpus/evaluation/preprocesse
 
 Used to evaluate tokenization against clang tokenization.
 ```
-python3 evaluation.py formal/ordered_regex_tokenization.py corpus/evaluation/preprocessed_data/ formal/ordered_regex_output ordered_regex
+python3 evaluation.py formal/formal_tokenization.py formal corpus/evaluation/preprocessed_data corpus/evaluation/clang_tokenization
+```
+```
+python3 evaluation.py statistical/statistical_tokenization.py statistical corpus/evaluation/preprocessed_data corpus/evaluation/clang_tokenization
 ```
