@@ -7,9 +7,22 @@ usage: python3 clang_tokenization.py input.c output.c
 import sys
 import subprocess
 import re
+from pathlib import Path
 
 # regular expression to match raw clang output
-pattern = r"^(\w+) '(.*)'\t[\s\S]*?\tLoc=<(.+?):(\d+):(\d+)"
+# (older clang separates the fields with tabs, newer clang with spaces, so accept either)
+pattern = r"^(\w+)\s+'(.*)'\s[\s\S]*?Loc=<(.+?):(\d+):(\d+)"
+
+# newer clang escapes the lexeme like a C string: \\ \" \t \n and \ooo (octal) for other bytes.
+# This undoes that so the lexeme is exactly the text in the source file.
+escape_pattern = re.compile(rb'\\(\\|"|t|n|[0-7]{3})')
+escapes = {b"\\": b"\\", b'"': b'"', b"t": b"\t", b"n": b"\n"}
+
+def unescape(lexeme):
+    raw = escape_pattern.sub(
+        lambda m: escapes.get(m.group(1)) or bytes([int(m.group(1), 8)]),
+        lexeme.encode("utf-8"))
+    return raw.decode("utf-8", errors="replace")
 
 def get_clang_tokenization(path):
     clang_raw = subprocess.run(
@@ -18,12 +31,14 @@ def get_clang_tokenization(path):
         capture_output=True, text=True, encoding="utf-8", errors="replace",
     )
 
+    # create the output folder if it doesn't exist yet
+    Path(sys.argv[2]).parent.mkdir(parents=True, exist_ok=True)
     with open(sys.argv[2], "w") as output:
         for line in clang_raw.stderr.splitlines():
             match = re.search(pattern, line)
             if match:
                 token = match.groups()[0]
-                lexeme = match.groups()[1]
+                lexeme = unescape(match.groups()[1])
                 starting_line = match.groups()[-2]
                 starting_column = match.groups()[-1]
                 if(token != "eof"):
