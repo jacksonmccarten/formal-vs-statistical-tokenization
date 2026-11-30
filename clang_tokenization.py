@@ -13,7 +13,8 @@ pattern = r"^(\w+) '(.*)'\t[\s\S]*?\tLoc=<(.+?):(\d+):(\d+)"
 
 def get_clang_tokenization(path):
     clang_raw = subprocess.run(
-        ["clang", "-fsyntax-only", "-Xclang", "-dump-tokens", path],
+        # c2x is the C23 standard (clang < 18 only accepts the c2x spelling)
+        ["clang", "-std=c2x", "-fsyntax-only", "-Xclang", "-dump-tokens", path],
         capture_output=True, text=True, encoding="utf-8", errors="replace",
     )
 
